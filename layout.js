@@ -258,7 +258,7 @@ console.log('xref.',j, arr[j], cardHtm[arr[j]]);
 function dpyChecklist(clobj)
 {
 //console.log(clobj);
-
+	var showMembers = prefVal.showChecklistItemMembers;
 	var htm = [];
 	htm.push('<p class=checklist>',clobj.name);
 
@@ -271,19 +271,25 @@ function dpyChecklist(clobj)
 	var arr = clobj.checkItems;
 	var cnt = 0;
 	for (var i=0; i<arr.length; i++){
-
 		var obj = arr[i];
-
+		// Handle preferences for checkbox state
+		if(mode == 'none') continue;
+		if(mode == 'checked-only' && obj.state == 'incomplete') continue;
+		if(mode == 'unchecked-only' && obj.state != 'incomplete') continue;
+		
 		var ckmk = '[x]';
 		if (obj.state == 'incomplete'){ 
-			if (mode == 'checked-only') continue;
 			ckmk = '[&nbsp;]'
 		}
-		else {
-			if (mode == 'checked-only') ckmk = '___ ';
-		}
+		var objMember = obj.idMember;
+        var objMemberName = '';
+        if (showMembers != 'do-not-show' && objMember != null) {
+            var who = DB.whoLookup[objMember];
+            if (showMembers == 'show-initials') objMemberName='(' + who.initials + ')';
+            else objMemberName = '(' + who.fullName + ')';
+        }
 
-		htm.push('<br>&nbsp;&nbsp;<tt>', ckmk, '</tt> ', obj.name);
+		htm.push('<br>&nbsp;&nbsp;<tt>', ckmk, '</tt> ', objMemberName, ' ', obj.name);
 		++cnt;
 	}
 	if (cnt == 0) return '';
